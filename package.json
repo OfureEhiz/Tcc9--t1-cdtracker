@@ -1,14 +1,16 @@
 {
-  "name": "web3-capstone-template",
+  "name": "charity-donation-tracker",
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
+    "dev": "next dev --webpack",
+    "build": "prisma generate && next build --webpack",
     "start": "next start",
     "lint": "eslint"
   },
   "dependencies": {
+    "@neon/config": "^1.14.16",
+    "@neon/env": "^2.1.19",
     "@prisma/client": "^6.19.2",
     "dotenv": "^17.3.1",
     "ethers": "^6.16.0",
@@ -18,7 +20,6 @@
     "react-dom": "19.2.3"
   },
   "devDependencies": {
-    "@metamask/providers": "^22.1.1",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",

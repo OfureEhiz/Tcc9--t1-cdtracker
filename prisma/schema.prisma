@@ -1,8 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
 
 generator client {
   provider = "prisma-client"
@@ -15,46 +10,59 @@ datasource db {
 }
 
 model User {
-  id     String @id @default(uuid())
-  name   String
-  email  String @unique
-  wallet String?
-  role   Role @default(USER)
+  id        String   @id @default(uuid())
+  name      String?
+  email     String?  @unique
+  wallet    String   @unique
+  role      Role     @default(USER)
   createdAt DateTime @default(now())
-  reviews Review[]
-  payments Payment[]
-  attendance Attendance[]
+  updatedAt DateTime @updatedAt
+  donations Donation[]
 }
 
-model Payment {
-  id       String @id @default(uuid())
-  userId   String
-  amount   Float
-  reference String
-  hashProof String?
-  createdAt DateTime @default(now())
-  user     User  @relation(fields: [userId], references: [id])
+model Donation {
+  id            String   @id @default(uuid())
+  donorWallet   String
+  donorName     String?
+  amount        String
+  currency      String   @default("ETH")
+  causeId       Int      @default(0)
+  narration     String?
+  transactionHash String @unique
+  blockNumber   BigInt?
+  status        DonationStatus @default(CONFIRMED)
+  createdAt     DateTime @default(now())
+  userId        String?
+  user          User?    @relation(fields: [userId], references: [id])
+
+  @@index([donorWallet])
+  @@index([causeId])
+  @@index([createdAt])
 }
 
-model Review {
-  id     String @id @default(uuid())
-  content String
-  rating  Int
-  hashProof String?
-  userId   String
-  createdAt DateTime @default(now())
-  user    User  @relation(fields: [userId], references: [id])
-}
+model Withdrawal {
+  id              String   @id @default(uuid())
+  administrator   String
+  recipient       String
+  amount          String
+  currency        String   @default("ETH")
+  narration       String?
+  transactionHash String  @unique
+  blockNumber     BigInt?
+  createdAt       DateTime @default(now())
 
-model Attendance {
-  id          String  @id @default(uuid())
-  userId      String
-  date        DateTime
-  hashProof   String?
-  user      User @relation(fields: [userId], references: [id])
+  @@index([administrator])
+  @@index([recipient])
+  @@index([createdAt])
 }
 
 enum Role {
   ADMIN
   USER
+}
+
+enum DonationStatus {
+  CONFIRMED
+  PENDING
+  FAILED
 }
