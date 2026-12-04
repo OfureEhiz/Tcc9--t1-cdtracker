@@ -22,7 +22,7 @@ const SEPOLIA_CHAIN_ID = 11155111;
 const causes = [
   'Clean Water Initiative',
   'Rural Education Fund',
-  'Emergency Medical Relief',
+  'Hospital Building Projects',
   'Reforestation & Climate Action',
 ];
 
@@ -83,7 +83,7 @@ export default function Home() {
   const [primaryAdministrator, setPrimaryAdministrator] = useState('');
   const [administrators, setAdministrators] = useState<string[]>([]);
 
-  const [selectedCause, setSelectedCause] = useState(causes[0]);
+  const [selectedCause, setSelectedCause] = useState('General Charity Fund');
   const [amount, setAmount] = useState('');
   const [donationNarration, setDonationNarration] = useState('');
   const [isDonating, setIsDonating] = useState(false);
@@ -99,6 +99,7 @@ export default function Home() {
   ]);
 
   const [donations, setDonations] = useState<Donation[]>([]);
+  const [showRecentDonations, setShowRecentDonations] = useState(false);
   const [historyLoading, setHistoryLoading] = useState(true);
   const [historyError, setHistoryError] = useState('');
 
@@ -110,6 +111,7 @@ export default function Home() {
   const [withdrawMessage, setWithdrawMessage] = useState('');
 
   const [withdrawals, setWithdrawals] = useState<WithdrawalRecord[]>([]);
+  const [showRecentWithdrawals, setShowRecentWithdrawals] = useState(false);
   const [withdrawalHistoryLoading, setWithdrawalHistoryLoading] =
     useState(true);
   const [withdrawalHistoryError, setWithdrawalHistoryError] = useState('');
@@ -425,10 +427,10 @@ export default function Home() {
       return;
     }
 
-    const causeId = causes.indexOf(selectedCause) + 1;
+    const causeId = fundCategories.indexOf(selectedCause);
 
-    if (causeId < 1 || causeId > 4) {
-      setMessage('Please select a valid donation cause.');
+    if (causeId < 0 || causeId > 4) {
+      setMessage('Please select a valid charity fund.');
       return;
     }
 
@@ -1219,17 +1221,32 @@ export default function Home() {
                 <section className="panel">
                   <div className="panel-heading">
                     <h3>Recent Donations</h3>
-                    <button
-                      type="button"
-                      className="fund-visibility"
-                      onClick={() => void loadDonationHistory()}
-                      disabled={historyLoading}
-                    >
-                      Refresh
-                    </button>
+                    <div className="panel-actions" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <button
+                        type="button"
+                        className="fund-visibility"
+                        onClick={() => setShowRecentDonations(value => !value)}
+                        aria-label={showRecentDonations ? 'Hide recent donations' : 'Show recent donations'}
+                        title={showRecentDonations ? 'Hide recent donations' : 'Show recent donations'}
+                      >
+                        {showRecentDonations ? '🙈' : '👁'}
+                      </button>
+                      <button
+                        type="button"
+                        className="fund-visibility"
+                        onClick={() => void loadDonationHistory()}
+                        disabled={historyLoading}
+                      >
+                        Refresh
+                      </button>
+                    </div>
                   </div>
 
-                  {historyLoading ? (
+                  {!showRecentDonations ? (
+                    <div className="empty-state">
+                      Donation activity is hidden. Select the eye to reveal it.
+                    </div>
+                  ) : historyLoading ? (
                     <div className="loading-state">
                       Loading donation history...
                     </div>
@@ -1283,17 +1300,32 @@ export default function Home() {
                 <section className="panel">
                   <div className="panel-heading">
                     <h3>Recent Withdrawals & Transfers</h3>
-                    <button
-                      type="button"
-                      className="fund-visibility"
-                      onClick={() => void loadWithdrawalHistory()}
-                      disabled={withdrawalHistoryLoading}
-                    >
-                      Refresh
-                    </button>
+                    <div className="panel-actions" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <button
+                        type="button"
+                        className="fund-visibility"
+                        onClick={() => setShowRecentWithdrawals(value => !value)}
+                        aria-label={showRecentWithdrawals ? 'Hide recent withdrawals and transfers' : 'Show recent withdrawals and transfers'}
+                        title={showRecentWithdrawals ? 'Hide recent withdrawals and transfers' : 'Show recent withdrawals and transfers'}
+                      >
+                        {showRecentWithdrawals ? '🙈' : '👁'}
+                      </button>
+                      <button
+                        type="button"
+                        className="fund-visibility"
+                        onClick={() => void loadWithdrawalHistory()}
+                        disabled={withdrawalHistoryLoading}
+                      >
+                        Refresh
+                      </button>
+                    </div>
                   </div>
 
-                  {withdrawalHistoryLoading ? (
+                  {!showRecentWithdrawals ? (
+                    <div className="empty-state">
+                      Withdrawal and transfer activity is hidden. Select the eye to reveal it.
+                    </div>
+                  ) : withdrawalHistoryLoading ? (
                     <div className="loading-state">
                       Loading transfer history...
                     </div>
@@ -1422,26 +1454,26 @@ export default function Home() {
           {activeSection === 'donate' && (
             <section className="form-panel section-page">
               <div className="section-page-heading">
-                <span className="section-kicker">SUPPORT A CAUSE</span>
+                <span className="section-kicker">SUPPORT A CHARITY FUND</span>
                 <h2>Make a Donation</h2>
                 <p className="form-description">
-                  Select a cause, enter your donation amount and include a
+                  Select a charity fund, enter your donation amount and include a
                   short narration. Your donation will be recorded on the
                   Sepolia blockchain.
                 </p>
               </div>
 
               <div className="form-group">
-                <label htmlFor="donation-cause">Select Cause</label>
+                <label htmlFor="donation-cause">Select Charity Fund</label>
                 <select
                   id="donation-cause"
                   className="form-control"
                   value={selectedCause}
                   onChange={event => setSelectedCause(event.target.value)}
                 >
-                  {causes.map(cause => (
-                    <option key={cause} value={cause}>
-                      {cause}
+                  {fundCategories.map(category => (
+                    <option key={category} value={category}>
+                      {category}
                     </option>
                   ))}
                 </select>
