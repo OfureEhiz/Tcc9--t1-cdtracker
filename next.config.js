@@ -1,7 +1,7 @@
 
 const nextConfig = {
   outputFileTracingIncludes: {
-    "/api/donations/verify": [
+    "/api/**/*": [
       "./lib/generated/prisma/**/*",
     ],
   },
