@@ -1,20 +1,15 @@
 
 const nextConfig = {
   outputFileTracingIncludes: {
-    '/api/charity/withdrawals': [
-      './lib/generated/prisma/libquery_engine-rhel-openssl-3.0.x.so.node',
-    ],
-    '/api/donations/verify': [
-      './lib/generated/prisma/libquery_engine-rhel-openssl-3.0.x.so.node',
+    "/api/donations/verify": [
+      "./lib/generated/prisma/**/*",
     ],
   },
-
   webpack: (config) => {
     config.watchOptions = {
       ...config.watchOptions,
-      ignored: ['**/data/**'],
+      ignored: ["**/data/**"],
     };
-
     return config;
   },
 };
